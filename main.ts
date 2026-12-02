@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const line =
@@ -6,5 +6,10 @@ const line =
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), line, "utf8");
-console.log(`wrote entry.txt (${line.length} characters)`);
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, line, "utf8");
+const back = readFileSync(outPath, "utf8");
+if (back !== line) {
+  throw new Error("read-back validation failed: entry.txt does not match the line");
+}
+console.log(`wrote entry.txt (${line.length} characters, read-back verified)`);
